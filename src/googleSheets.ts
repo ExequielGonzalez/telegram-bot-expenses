@@ -13,26 +13,24 @@ export interface GoogleSheetConfig {
 export class GoogleSheetsIntegration {
   private doc: GoogleSpreadsheet;
   private config: GoogleSheetConfig;
+  private serviceAccountAuth: JWT;
 
   constructor(config: GoogleSheetConfig) {
     this.config = config;
-    this.doc = new GoogleSpreadsheet(config.spreadsheetId);
+    this.serviceAccountAuth = new JWT({
+      email: config.email,
+      key: config.key,
+      scopes: [
+        'https://www.googleapis.com/auth/spreadsheets',
+        'https://www.googleapis.com/auth/drive'
+      ],
+    });
+    this.doc = new GoogleSpreadsheet(config.spreadsheetId, this.serviceAccountAuth);
   }
 
   async authenticate(): Promise<void> {
     try {
-      const serviceAccountAuth = new JWT({
-        email: this.config.email,
-        key: this.config.key,
-        scopes: [
-          'https://www.googleapis.com/auth/spreadsheets',
-          'https://www.googleapis.com/auth/drive'
-        ],
-      });
-
-      await this.doc.useServiceAccountAuth(serviceAccountAuth);
       await this.doc.loadInfo();
-      
       ErrorHandler.logInfo('Google Sheets authentication successful', 'GoogleSheetsIntegration.authenticate');
     } catch (error) {
       ErrorHandler.logError(error as Error, 'GoogleSheetsIntegration.authenticate');
