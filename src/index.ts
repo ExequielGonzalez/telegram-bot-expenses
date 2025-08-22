@@ -1,5 +1,6 @@
 import TelegramBot from './bot';
 import ErrorHandler from './errorHandler';
+import http from "http";
 
 async function main(): Promise<void> {
   try {
@@ -17,6 +18,16 @@ async function main(): Promise<void> {
       ErrorHandler.logInfo('Received SIGTERM, shutting down gracefully...', 'main');
       await bot.stop();
       process.exit(0);
+    });
+
+        // endpoint básico para healthcheck
+    const server = http.createServer((req, res) => {
+      res.writeHead(200, { "Content-Type": "text/plain" });
+      res.end("OK");
+    });
+
+    server.listen(3000, () => {
+      ErrorHandler.logInfo('Healthcheck server is running on port 3000', 'main');
     });
 
     await bot.start();
